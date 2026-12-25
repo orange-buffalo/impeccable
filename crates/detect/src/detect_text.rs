@@ -1,3 +1,4 @@
+//! Modified for offline use: removed design file discovery and directory-walk test.
 //! Port of `cli/engine/engines/regex/detect-text.mjs`: the regex engine for
 //! non-HTML sources (CSS, JSX, TSX, Vue, Svelte, Astro, ...): comment
 //! stripping, `<style>` block and CSS-in-JS extraction, the inset-stripe scan,
@@ -18,7 +19,6 @@ use impeccable_core::js::{self, ci, number_to_string, string_to_number};
 use impeccable_core::page::is_full_page;
 use impeccable_core::rule_pack::RulePack;
 
-use crate::design_system::{check_source_design_system, DesignSystem};
 use crate::profiler::{profile_findings, profile_step, DetectorProfile, ProfileMeta};
 use crate::regex_matchers::{
     analyzer_rule_id, is_neutral_authored_color, sass_sheet_corners,
@@ -32,7 +32,6 @@ use crate::util::{line_of_offset, re, ANY, B, D, W, WS, WS_CHARS};
 #[derive(Default)]
 pub struct TextOptions<'a> {
     pub profile: Option<&'a DetectorProfile>,
-    pub design_system: Option<&'a DesignSystem>,
     /// JS `options.inlineIgnores === false` disables the waivers.
     pub inline_ignores: bool,
     /// An installed rule pack's text hook; `None` runs the built-ins only.
@@ -2323,21 +2322,6 @@ pub fn detect_text(content: &str, file_path: &str, options: &TextOptions) -> Vec
         }
     }
 
-    if let Some(ds) = options.design_system {
-        let meta = ProfileMeta {
-            engine: "regex",
-            phase: "source",
-            rule_id: "design-system",
-            target: file_path,
-        };
-        findings.extend(profile_findings(
-            profile,
-            meta,
-            |f: &Finding| f.antipattern.as_str(),
-            || check_source_design_system(content, file_path, Some(ds)),
-        ));
-    }
-
     // Deduplicate (same antipattern + snippet within 2 lines).
     let mut deduped: Vec<Finding> = Vec::new();
     for f in findings {
@@ -2369,8 +2353,6 @@ pub fn detect_text(content: &str, file_path: &str, options: &TextOptions) -> Vec
         }
     }
 
-    crate::design_system::drop_declared_purple_findings(&mut deduped, options.design_system);
-
     // A rule pack sees the file after every built-in matcher, analyzer, and
     // the dedupe, and before inline ignores: its rows are waivable with
     // `impeccable-disable` exactly like built-in rules, and appending keeps
@@ -2395,13 +2377,6 @@ mod tests {
         let out = strip_js_comments("a // x\nb /* y */ c\nconst r = /\\/\\//; d", true);
         assert_eq!(out, "a     \nb         c\nconst r = /\\/\\//; d");
         assert_eq!(strip_css_comments("a /* é */ b"), "a         b");
-    }
-
-    #[test]
-    fn directory_walk_covers_every_js_source_extension() {
-        for ext in JS_SOURCE_EXTS {
-            assert!(crate::file_system::has_scannable_extension(&format!("a{ext}")), "{ext}");
-        }
     }
 
     #[test]

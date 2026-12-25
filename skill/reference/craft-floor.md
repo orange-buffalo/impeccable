@@ -1,18 +1,19 @@
+<!-- Modified for offline use: remove launcher, hook and font service instructions. -->
 # Craft floor
 
-Load this after direction is settled; build without announcing it. A pinned brief or committed visual world overrides anything here except a ban. When the design hook is active, act on its mechanical findings instead of re-auditing them. <!-- rule:skill-craft-floor -->
+Use this after direction is settled. The brief, accessibility and project design system take precedence.
 
 ## Verify
 
-Check these together in each batched look at the render (web: `{{scripts_path}}/impeccable shot <page or url>`). When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
+Check these together on rendered screens using the project's test fixtures. When the app cannot run, check the freshness of existing captures and state what remains unverified.
 
 - **Contrast:** body/placeholder ≥4.5:1, large text ≥3:1. On colored surfaces, tint secondary text from that hue or foreground; never gray. <!-- rule:skill-color-verify-contrast -->
 - **Depth:** shadows carry an offset and soft blur; zero-offset colored halos are decoration. <!-- rule:skill-color-no-glow-halo -->
 - **Spacing:** tight groups, generous separation, more space above a heading than below it. Check computed values. <!-- rule:skill-layout-spacing-rhythm -->
 - **Type:** body measure 65-75ch, display max 6rem, tracking floor -0.04em, balanced headings, clear scale/weight steps. Test real copy at every breakpoint and fix overflow. <!-- rule:skill-typo-floor --> <!-- rule:skill-ban-text-overflow -->
-- **Motion:** one authored moment, not scattered effects or identical section fades. Exponential ease-out from a visible default. Reach past transform/opacity: blur, backdrop-filter, clip-path, mask, and shadow belong when smooth. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->
+- **Motion:** use only for a clear purpose, with a visible default. Respect reduced motion and check rendering cost.
 - **States:** hover, disabled, loading, error, empty, plus real content, working controls, responsive layout, keyboard focus. <!-- rule:skill-floor-shipping -->
-- **Browser surfaces:** theme text selection, caret, scrollbars, focus rings, underline offset, and tabular numerals from the palette instead of shipping browser defaults. <!-- rule:skill-craft-browser-surfaces -->
+- **Browser surfaces:** preserve accessible native behavior and visible focus. Check forced colors and contrast before overriding defaults.
 - **Copy:** the product's own language; controls name their action; errors name problem and recovery. Ask before replacing factual copy or adding claims. <!-- rule:skill-copy-design-material -->
 - **Coverage:** every brief requirement present and findable within seconds. <!-- rule:skill-floor-brief-coverage -->
 
@@ -22,9 +23,9 @@ Category defaults, not bans (except where marked ban): the brief can earn them; 
 
 Page scaffolds:
 
-- Same-size icon+heading+text card grids as page structure; nested cards are always wrong. <!-- rule:skill-ban-identical-card-grids --> <!-- rule:skill-layout-cards-lazy -->
+- Repeated or nested cards that obscure the actual hierarchy.
 - Hero-metric template: big number, small label, supporting stats, accent. <!-- rule:skill-ban-hero-metric -->
-- Kicker or eyebrow above a heading (ban: no brief earns it back; delete the label). <!-- rule:skill-ban-eyebrow-on-every-section -->
+- Redundant labels above headings that add no useful context.
 - Section numbers (01 / 02 / 03) unless sequence carries needed information. <!-- rule:skill-ban-numbered-section-markers -->
 - Modals for tasks needing neither interruption nor protected focus. <!-- rule:skill-reflex-modal-by-reflex -->
 
@@ -36,7 +37,7 @@ Surface habits:
 - Hard offset shadows (`box-shadow: 4px 4px 0`) outside a genuinely neobrutalist world. <!-- rule:skill-ban-hard-offset-shadow -->
 - Sparklines, progress rings, and soft-shadowed rounded rectangles standing in for content. <!-- rule:skill-reflex-decorative-chrome -->
 - Monospace as a "technical" costume rather than for code, data, or measurement. <!-- rule:skill-reflex-mono-as-technical -->
-- System display faces (Impact, Arial Black, platform sans) as an own-world display voice. Source and self-host a matching face (Google: `{{scripts_path}}/impeccable font-fetch <Family>`); closest installed font is a failure. <!-- rule:skill-ban-system-display-face -->
+- Avoid incidental display faces. Choose from licensed project assets and test the fallback.
 - Unicode glyphs or emoji standing in for icons. Draw icons from a real library or authored SVG in one consistent stroke and weight. <!-- rule:skill-ban-glyph-icons -->
 - Geometric masks (circle, polygon, radial-gradient cutout) approximating an organic photographic contour; derive an alpha matte or produce a cut-out asset. <!-- rule:skill-ban-geometric-occlusion-mask -->
 - Loaded symbols as ornament (ban): emblems tied to militarism, supremacy, or hate movements (e.g. Rising Sun rays, Confederate battle flag, Nazi-era insignia or stylised variants); reach for neutral forms instead. Factual documentation stays as is. <!-- rule:skill-loaded-symbols -->

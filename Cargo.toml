@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/foundation"]
+
+[workspace.package]
+version = "0.1.51"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+impeccable-foundation = { path = "crates/foundation" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
+once_cell = "1"
+
+[package]
+name = "impeccable-offline"
+version = "0.1.51-local.1"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "impeccable-offline"
+path = "crates/detect/src/main.rs"
+
+[dependencies]
+impeccable-core = { path = "crates/core" }
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+
+[profile.release]
+strip = true

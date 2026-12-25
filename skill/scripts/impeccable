@@ -1,0 +1,38 @@
+#!/usr/bin/python3 -I
+"""Verified offline engine. No PATH, environment or remote fallback."""
+import fcntl
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import resource
+import sys
+
+
+def main():
+    if sys.argv[1:] == ["context"]:
+        print(json.dumps({p: Path(p).is_file() for p in ("PRODUCT.md", "DESIGN.md")}))
+        return
+    if sys.platform != "linux" or platform.machine() != "x86_64" or not hasattr(os, "memfd_create"):
+        raise SystemExit("Offline detector requires Linux x86-64 with memfd support")
+    with gzip.open(Path(__file__).with_name("engine.gz"), "rb") as archive:
+        data = archive.read(16 * 1024 * 1024 + 1)
+    if hashlib.sha256(data).hexdigest() != "@SHA256@":
+        raise SystemExit("Offline detector integrity check failed")
+    fd = os.memfd_create("impeccable-offline", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    with os.fdopen(fd, "wb", closefd=False) as f:
+        f.write(data)
+    fcntl.fcntl(fd, fcntl.F_ADD_SEALS, fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW |
+                fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
+    for key, cap in ((resource.RLIMIT_CPU, 15), (resource.RLIMIT_AS, 512 * 1024**2),
+                     (resource.RLIMIT_CORE, 0)):
+        soft, hard = resource.getrlimit(key)
+        limit = min(x for x in (cap, soft, hard) if x != resource.RLIM_INFINITY)
+        resource.setrlimit(key, (limit, limit))
+    os.execve(fd, ["impeccable-offline", *sys.argv[1:]], {})
+
+
+if __name__ == "__main__":
+    main()
