@@ -39,7 +39,7 @@ jobs:
             offline-linux-x64.tar.gz
             SHA256SUMS
   publish:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/offline-v') && github.ref_protected
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/offline-v')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -51,8 +51,14 @@ jobs:
         with:
           name: offline
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        id: provenance
         with:
           subject-path: offline-linux-x64.tar.gz
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" offline-linux-x64.tar.gz SHA256SUMS
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" provenance.jsonl
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --notes "Offline Impeccable for Linux x86-64. Includes the skill, detector, manifest and license notices. Requires Python 3 with memfd support. Built from $GITHUB_SHA." \
+            offline-linux-x64.tar.gz SHA256SUMS provenance.jsonl

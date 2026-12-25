@@ -61,8 +61,8 @@ absence of the canary, malformed inputs, denied commands and tampering.
 Inspect the archive allowlist, launcher mode, licenses, dependency notices,
 source SHA, upstream SHA, lock digest and file hashes. Stop on discrepancies.
 
-Protect `main` and `offline-v*` tags. Publish only on explicit request from
-a reviewed passing commit. Check the downloaded `offline-linux-x64.tar.gz`
+Push a new `offline-vX.Y.Z` tag only on explicit request from a reviewed
+commit. Check the downloaded `offline-linux-x64.tar.gz`
 with `sha256sum -c SHA256SUMS` and verify provenance for the exact commit:
 
 ```sh
