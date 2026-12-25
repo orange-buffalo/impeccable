@@ -62,7 +62,9 @@ Inspect the archive allowlist, launcher mode, licenses, dependency notices,
 source SHA, upstream SHA, lock digest and file hashes. Stop on discrepancies.
 
 Push a new `offline-vX.Y.Z` tag only on explicit request from a reviewed
-commit. Check the downloaded `offline-linux-x64.tar.gz`
+commit. If a fork does not trigger a push run, dispatch `release.yml` on
+that tag explicitly after confirming no run or release exists. Dispatch on
+`main` only builds. Check the downloaded `offline-linux-x64.tar.gz`
 with `sha256sum -c SHA256SUMS` and verify provenance for the exact commit:
 
 ```sh
