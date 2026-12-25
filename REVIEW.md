@@ -11,3 +11,7 @@ RUSTSEC-2026-0649, 0650 and 0659; OSV returned no advisories for the resulting
 all transitive code. Independent reviews identified stale build provenance,
 scoring, accessibility and missing evidence issues; packaging now rebuilds
 from clean source and the playbooks document the reduced scope.
+
+2026-12-25 — Integrated fork history through `baf94cc174f06237455ae511b7c0fff5ee38390f`
+without taking its tree, workflows or release tooling. Of the selected paths
+only version metadata changed. Retained the reviewed import in `UPSTREAM`.
